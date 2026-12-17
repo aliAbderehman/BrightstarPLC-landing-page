@@ -114,12 +114,13 @@
 
 .scroller {
   display: flex;
-  // gap: 2.4rem;
+  gap: variables.$space-between;
   will-change: transform;
 }
 
 .scroller__inner {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: variables.$space-between; /* your desired gap */
 }

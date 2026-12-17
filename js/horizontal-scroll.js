@@ -73,19 +73,47 @@ gsap.registerPlugin(ScrollTrigger);
 
 document.addEventListener("DOMContentLoaded", () => {
   const scroller = document.querySelector(".scroller");
+  if (!scroller) return;
+
+  const wrapper = scroller.closest(".scroller__wrapper");
   const inner = scroller.querySelector(".scroller__inner");
+  if (!wrapper || !inner) return;
 
-  // Clone content for seamless loop
-  const clone = inner.cloneNode(true);
-  scroller.appendChild(clone);
-
+  let loopWidth = 0;
   let currentX = 0;
   let velocity = 0;
   let direction = -1; // -1 = left, 1 = right
-  const baseSpeed = 1; // adjust base speed if needed
+  const baseSpeed = 1;
   const decay = 0.92;
 
-  const totalWidth = inner.offsetWidth;
+  // Repeat the sequence until the track covers the viewport in either direction.
+  const rebuildTrack = () => {
+    scroller.querySelectorAll('[data-scroller-clone="true"]').forEach((clone) => {
+      clone.remove();
+    });
+
+    const sequenceWidth = inner.getBoundingClientRect().width;
+    const gap = parseFloat(getComputedStyle(scroller).columnGap) || 0;
+    if (!sequenceWidth) return;
+
+    loopWidth = sequenceWidth + gap;
+    const requiredWidth = wrapper.clientWidth + loopWidth;
+    let copies = 1;
+
+    while (copies * sequenceWidth + (copies - 1) * gap < requiredWidth) {
+      const clone = inner.cloneNode(true);
+      clone.dataset.scrollerClone = "true";
+      clone.setAttribute("aria-hidden", "true");
+      scroller.appendChild(clone);
+      copies += 1;
+    }
+
+    currentX = 0;
+    scroller.style.transform = "translateX(0px)";
+  };
+
+  rebuildTrack();
+  window.addEventListener("resize", rebuildTrack);
 
   ScrollTrigger.create({
     start: 0,
@@ -96,15 +124,9 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
-  let isHovered = false;
-  scroller.addEventListener("mouseenter", () => {
-    isHovered = true;
-  });
-  scroller.addEventListener("mouseleave", () => {
-    isHovered = false;
-  });
-
   gsap.ticker.add(() => {
+    if (!loopWidth) return;
+
     currentX += velocity + baseSpeed * direction;
     velocity *= decay;
 
@@ -114,8 +136,8 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (velocity < 0) direction = -1; // moving left
     }
 
-    if (currentX <= -totalWidth) currentX += totalWidth;
-    else if (currentX >= 0) currentX -= totalWidth;
+    while (currentX <= -loopWidth) currentX += loopWidth;
+    while (currentX >= 0) currentX -= loopWidth;
 
     scroller.style.transform = `translateX(${currentX}px)`;
   });

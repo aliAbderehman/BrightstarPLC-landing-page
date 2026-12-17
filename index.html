@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -57,7 +57,10 @@
       rel="preload"
       href="/css/style.css"
       as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
+      onload="
+        this.onload = null;
+        this.rel = 'stylesheet';
+      "
     />
     <noscript><link rel="stylesheet" href="/css/style.css" /></noscript>
 
@@ -73,7 +76,7 @@
       (function () {
         const savedTheme = localStorage.getItem("theme");
         const prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)"
+          "(prefers-color-scheme: dark)",
         ).matches;
         const theme = savedTheme || (prefersDark ? "dark" : "light");
         document.documentElement.setAttribute("data-theme", theme);
@@ -442,7 +445,7 @@
                         />
                       </div>
                     </li>
-                    <li>
+                    <!-- <li>
                       <div class="logo-box">
                         <img
                           src="./assets/brands/hp.webp"
@@ -450,7 +453,7 @@
                           loading="lazy"
                         />
                       </div>
-                    </li>
+                    </li> -->
                     <li>
                       <div class="logo-box">
                         <img

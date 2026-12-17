@@ -1514,11 +1514,13 @@ body {
 
 .scroller {
   display: flex;
+  gap: 2.4rem;
   will-change: transform;
 }
 
 .scroller__inner {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 2.4rem; /* your desired gap */
 }
